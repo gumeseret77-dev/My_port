@@ -118,14 +118,17 @@ const uploadPhotoBtn = document.getElementById("uploadPhotoBtn");
 const profilePreview = document.getElementById("profilePreview");
 const photoPlaceholder = document.getElementById("photoPlaceholder");
 
-// Load saved photo
+// Load saved photo or default profile photo
 const savedPhoto = localStorage.getItem("profilePhoto");
 
 if (savedPhoto) {
     profilePreview.src = savedPhoto;
-    profilePreview.style.display = "block";
-    photoPlaceholder.style.display = "none";
+} else {
+    profilePreview.src = "download.jpeg";
 }
+
+profilePreview.style.display = "block";
+photoPlaceholder.style.display = "none";
 
 // Open file selector
 uploadPhotoBtn.addEventListener("click", function () {
