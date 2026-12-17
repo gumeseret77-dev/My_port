@@ -72,7 +72,7 @@ contactForm.addEventListener("submit", async function (event) {
 
     try {
 
-        const response = await fetch("http://localhost:3000/api/contact", {
+      const response = await fetch("https://portfolio-backend-production-8fd4350f.up.railway.app/api/contact",  {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
