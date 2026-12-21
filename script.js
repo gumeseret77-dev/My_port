@@ -1,112 +1,122 @@
 
-
-// ==================================
-// 1. DARK MODE AND LIGHT MODE
-// ==================================
+ // ==================================
+ // 1. DARK MODE AND LIGHT MODE
+ // ==================================
 
 const themeButton = document.getElementById("theme-toggle");
 
-// Load saved theme
 const savedTheme = localStorage.getItem("portfolio-theme");
 
-// Apply saved theme
 if (savedTheme === "dark") {
     document.body.classList.add("dark-mode");
 } else {
     document.body.classList.remove("dark-mode");
 }
 
-// Update button text
 function updateThemeButton() {
-    if (document.body.classList.contains("dark-mode")) {
-        themeButton.textContent = "☀️ Light Mode";
-    } else {
-        themeButton.textContent = "🌙 Dark Mode";
+    if (themeButton) {
+        themeButton.textContent =
+            document.body.classList.contains("dark-mode")
+                ? "☀️ Light Mode"
+                : "🌙 Dark Mode";
     }
 }
 
 if (themeButton) {
     updateThemeButton();
 
-    // Change theme when clicked
     themeButton.addEventListener("click", function () {
-
         document.body.classList.toggle("dark-mode");
 
-        // Save selected theme
-        if (document.body.classList.contains("dark-mode")) {
-            localStorage.setItem("portfolio-theme", "dark");
-        } else {
-            localStorage.setItem("portfolio-theme", "light");
-        }
+        const theme = document.body.classList.contains("dark-mode")
+            ? "dark"
+            : "light";
 
+        localStorage.setItem("portfolio-theme", theme);
         updateThemeButton();
     });
 }
 
 
 // ==================================
-// 2. CONTACT FORM - BACKEND CONNECTION
+// 2. CONTACT FORM - EMAILJS ONLY
 // ==================================
 
 const contactForm = document.getElementById("contact-form");
 const formStatus = document.getElementById("form-status");
 
-contactForm.addEventListener("submit", async function (event) {
+// EmailJS configuration
+const EMAILJS_PUBLIC_KEY = "Ma_UKh_J-mkvottQE";
+const EMAILJS_SERVICE_ID = "service_fr2sf33";
+const EMAILJS_TEMPLATE_ID = "template_wmlazq5";
 
-    event.preventDefault();
+// Initialize EmailJS
+if (typeof emailjs !== "undefined") {
+    emailjs.init({
+        publicKey: EMAILJS_PUBLIC_KEY
+    });
+}
 
-    const name = document.getElementById("name").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const message = document.getElementById("message").value.trim();
+if (contactForm) {
 
-    // Check empty fields
-    if (name === "" || email === "" || message === "") {
-        formStatus.textContent = "Please fill in all fields.";
-        formStatus.style.color = "red";
-        return;
-    }
+    contactForm.addEventListener("submit", async function (event) {
 
-    formStatus.textContent = "Sending message...";
-    formStatus.style.color = "blue";
+        event.preventDefault();
 
-    try {
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const message = document.getElementById("message").value.trim();
 
-      const response = await fetch("https://portfolio-backend-production-8fd4350f.up.railway.app/api/contact",  {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                name: name,
-                email: email,
-                message: message
-            })
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message || "Failed to send message.");
+        if (!name || !email || !message) {
+            formStatus.textContent = "Please fill in all fields.";
+            formStatus.style.color = "red";
+            return;
         }
 
-        formStatus.textContent = result.message;
-        formStatus.style.color = "green";
+        if (typeof emailjs === "undefined") {
+            formStatus.textContent =
+                "Email service is unavailable. Please try again later.";
+            formStatus.style.color = "red";
+            return;
+        }
 
-        contactForm.reset();
+        formStatus.textContent = "Sending message...";
+        formStatus.style.color = "blue";
 
-    } catch (error) {
+        try {
 
-        formStatus.textContent =
-            "Could not send message. Please try again.";
+            await emailjs.send(
+                EMAILJS_SERVICE_ID,
+                EMAILJS_TEMPLATE_ID,
+                {
+                    from_name: name,
+                    from_email: email,
+                    subject: "New Message from Portfolio",
+                    message: message
+                }
+            );
 
-        formStatus.style.color = "red";
+            formStatus.textContent =
+                "Message sent successfully! Thank you for contacting me.";
 
-        console.error("Contact form error:", error);
+            formStatus.style.color = "green";
 
-    }
+            contactForm.reset();
 
-});
+        } catch (error) {
+
+            console.error("EmailJS error:", error);
+
+            formStatus.textContent =
+                "Could not send message. Please try again.";
+
+            formStatus.style.color = "red";
+
+        }
+
+    });
+
+}
 
 
 // ==================================
@@ -118,48 +128,49 @@ const uploadPhotoBtn = document.getElementById("uploadPhotoBtn");
 const profilePreview = document.getElementById("profilePreview");
 const photoPlaceholder = document.getElementById("photoPlaceholder");
 
-// Load saved photo or default profile photo
-const savedPhoto = localStorage.getItem("profilePhoto");
+if (photoInput && uploadPhotoBtn && profilePreview && photoPlaceholder) {
 
-if (savedPhoto) {
-    profilePreview.src = savedPhoto;
-} else {
-    profilePreview.src = "download.jpeg";
-}
+    const savedPhoto = localStorage.getItem("profilePhoto");
 
-profilePreview.style.display = "block";
-photoPlaceholder.style.display = "none";
-
-// Open file selector
-uploadPhotoBtn.addEventListener("click", function () {
-    photoInput.click();
-});
-
-// Display and save selected photo
-photoInput.addEventListener("change", function () {
-
-    const file = photoInput.files[0];
-
-    if (!file || !file.type.startsWith("image/")) {
-        alert("Please select a valid image.");
-        return;
+    if (savedPhoto) {
+        profilePreview.src = savedPhoto;
+    } else {
+        profilePreview.src = "download.jpeg";
     }
 
-    const reader = new FileReader();
+    profilePreview.style.display = "block";
+    photoPlaceholder.style.display = "none";
 
-    reader.onload = function () {
+    uploadPhotoBtn.addEventListener("click", function () {
+        photoInput.click();
+    });
 
-        profilePreview.src = reader.result;
-        profilePreview.style.display = "block";
-        photoPlaceholder.style.display = "none";
+    photoInput.addEventListener("change", function () {
 
-        localStorage.setItem("profilePhoto", reader.result);
+        const file = photoInput.files[0];
 
-    };
+        if (!file || !file.type.startsWith("image/")) {
+            alert("Please select a valid image.");
+            return;
+        }
 
-    reader.readAsDataURL(file);
+        const reader = new FileReader();
 
-});
+        reader.onload = function () {
+
+            profilePreview.src = reader.result;
+            profilePreview.style.display = "block";
+            photoPlaceholder.style.display = "none";
+
+            localStorage.setItem("profilePhoto", reader.result);
+
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+}
 
 
 // ==================================
@@ -170,26 +181,28 @@ const revealElements = document.querySelectorAll(
     "#about, #skills, #projects, #education, #contact"
 );
 
-const observer = new IntersectionObserver(function (entries) {
+if ("IntersectionObserver" in window) {
 
-    entries.forEach(function (entry) {
+    const observer = new IntersectionObserver(function (entries) {
 
-        if (entry.isIntersecting) {
-            entry.target.classList.add("active");
-        }
+        entries.forEach(function (entry) {
 
+            if (entry.isIntersecting) {
+                entry.target.classList.add("active");
+            }
+
+        });
+
+    }, {
+        threshold: 0.1
     });
 
-}, {
-    threshold: 0.1
-});
+    revealElements.forEach(function (element) {
+        element.classList.add("reveal");
+        observer.observe(element);
+    });
 
-revealElements.forEach(function (element) {
-
-    element.classList.add("reveal");
-    observer.observe(element);
-
-});
+}
 
 
 // ==================================
@@ -198,26 +211,28 @@ revealElements.forEach(function (element) {
 
 const backToTopButton = document.getElementById("backToTop");
 
-// Show button when scrolling down
-window.addEventListener("scroll", function () {
+if (backToTopButton) {
 
-    if (window.scrollY > 300) {
-        backToTopButton.style.display = "block";
-    } else {
-        backToTopButton.style.display = "none";
-    }
+    window.addEventListener("scroll", function () {
 
-});
+        if (window.scrollY > 300) {
+            backToTopButton.style.display = "block";
+        } else {
+            backToTopButton.style.display = "none";
+        }
 
-// Return to top when clicked
-backToTopButton.addEventListener("click", function () {
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
     });
 
-});
+    backToTopButton.addEventListener("click", function () {
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    });
+
+}
 
 
 // ==================================
@@ -227,19 +242,18 @@ backToTopButton.addEventListener("click", function () {
 const menuToggle = document.getElementById("menu-toggle");
 const navLinks = document.getElementById("nav-links");
 
-menuToggle.addEventListener("click", function () {
+if (menuToggle && navLinks) {
 
-    navLinks.classList.toggle("show");
+    menuToggle.addEventListener("click", function () {
+        navLinks.classList.toggle("show");
+    });
 
-});
+    navLinks.querySelectorAll("a").forEach(function (link) {
 
-// Close menu after clicking a navigation link
-navLinks.querySelectorAll("a").forEach(function (link) {
-
-    link.addEventListener("click", function () {
-
-        navLinks.classList.remove("show");
+        link.addEventListener("click", function () {
+            navLinks.classList.remove("show");
+        });
 
     });
 
-});
+}
