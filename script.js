@@ -120,58 +120,15 @@ if (contactForm) {
 
 
 // ==================================
-// 3. PROFILE PHOTO UPLOAD
+// 3. DISPLAY FIXED PROFILE PHOTO
 // ==================================
 
-const photoInput = document.getElementById("photoInput");
-const uploadPhotoBtn = document.getElementById("uploadPhotoBtn");
 const profilePreview = document.getElementById("profilePreview");
-const photoPlaceholder = document.getElementById("photoPlaceholder");
 
-if (photoInput && uploadPhotoBtn && profilePreview && photoPlaceholder) {
-
-    const savedPhoto = localStorage.getItem("profilePhoto");
-
-    if (savedPhoto) {
-        profilePreview.src = savedPhoto;
-    } else {
-        profilePreview.src = "download.jpeg";
-    }
-
+if (profilePreview) {
+    profilePreview.src = "download.jpeg";
     profilePreview.style.display = "block";
-    photoPlaceholder.style.display = "none";
-
-    uploadPhotoBtn.addEventListener("click", function () {
-        photoInput.click();
-    });
-
-    photoInput.addEventListener("change", function () {
-
-        const file = photoInput.files[0];
-
-        if (!file || !file.type.startsWith("image/")) {
-            alert("Please select a valid image.");
-            return;
-        }
-
-        const reader = new FileReader();
-
-        reader.onload = function () {
-
-            profilePreview.src = reader.result;
-            profilePreview.style.display = "block";
-            photoPlaceholder.style.display = "none";
-
-            localStorage.setItem("profilePhoto", reader.result);
-
-        };
-
-        reader.readAsDataURL(file);
-
-    });
-
 }
-
 
 // ==================================
 // 4. PORTFOLIO SCROLL ANIMATION
